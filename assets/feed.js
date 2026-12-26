@@ -1,9 +1,8 @@
-/* PREVYA — feed estilo rede social: stories, posts verticais com rolagem
-   contínua (paginação ao chegar perto do fim), abas Seguindo|Descoberta. */
+/* PREVYA — home = feed limpo: círculos de guias novas, abas
+   Seguindo|Descoberta, posts verticais com rolagem contínua. Sem hero. */
 (async function () {
   "use strict";
   var ctx = await prevyaMontarChrome("feed");
-  document.getElementById("aviso-direitos").innerHTML = prevyaAvisoDireitosCompacto();
 
   var abaSeg = document.getElementById("aba-seguindo");
   var abaDesc = document.getElementById("aba-descoberta");
@@ -26,13 +25,17 @@
 
   var storiesCaixa = document.getElementById("stories");
   function montarStories(itens) {
-    // itens: [{perfil, href}]
-    if (!itens.length) {
-      storiesCaixa.outerHTML = '<p class="stories-vazio">Guias novas aparecem aqui em cima, ' +
-        "nos círculos de quem postou.</p>";
+    var proprio = ctx.perfil
+      ? '<a class="story story-proprio" href="postar.html" aria-label="Postar sua guia">' +
+        '<span class="story-anel story-anel-proprio">' + prevyaAvatar(ctx.perfil) +
+        '<span class="story-mais" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/></svg></span></span>' +
+        '<span class="nome">Sua guia</span></a>'
+      : "";
+    if (!itens.length && !proprio) {
+      storiesCaixa.outerHTML = '<p class="stories-vazio">Quem postar guia nova aparece aqui em cima, nos círculos.</p>';
       return;
     }
-    storiesCaixa.innerHTML = itens.map(function (item) {
+    storiesCaixa.innerHTML = proprio + itens.map(function (item) {
       var p = item.perfil || {};
       var curto = (p.nome || p.usuario || "?").split(" ")[0];
       return '<a class="story" href="' + esc(item.href) + '">' +
@@ -42,25 +45,21 @@
   }
 
   var postsEstado = document.getElementById("posts-estado");
-  var perfisEstado = document.getElementById("perfis-estado");
   var segConteudo = document.getElementById("seguindo-conteudo");
 
   if (!prevyaConfigOk()) {
     montarStories([]);
     postsEstado.outerHTML = vazio("A oficina está abrindo",
       "As primeiras prévias aparecem aqui assim que a PREVYA ligar o banco de dados.");
-    perfisEstado.outerHTML = vazio("Perfis a caminho",
-      "Artistas, beatmakers, produtores e curiosos vão aparecer aqui.");
     segConteudo.innerHTML = vazio("Entre pra montar seu feed",
       "Seguindo artistas e produtores, as prévias deles aparecem aqui.",
       '<a class="btn btn-primario" href="entrar.html">Criar conta grátis</a>');
     return;
   }
 
-  var SELECT_POST = "select=*,autor:prevya_perfis!prevya_posts_autor_id_fkey(nome,usuario,funcao,foto_url)";
+  var SELECT_POST = "select=*,autor:prevya_perfis!prevya_posts_autor_id_fkey(user_id,nome,usuario,funcao,foto_url)";
   var PAGINA = 10;
 
-  /* Carregador paginado com rolagem contínua pra uma caixa de posts. */
   function carregador(caixa, sentinela, filtroExtra, aoPrimeiraPagina) {
     var offset = 0, carregando = false, acabou = false, total = 0;
     async function carregar() {
@@ -72,9 +71,11 @@
           "&status=eq.ativo&expira_em=gt." + encodeURIComponent(agora) + filtroExtra +
           "&order=criado_em.desc&limit=" + PAGINA + "&offset=" + offset);
         var posts = r.dados || [];
-        await prevyaCarregarContadores(posts);
+        await Promise.all([prevyaCarregarContadores(posts), prevyaCarregarInteracoes(posts)]);
         if (posts.length) {
-          caixa.insertAdjacentHTML("beforeend", posts.map(prevyaCardPost).join(""));
+          caixa.insertAdjacentHTML("beforeend", posts.map(function (p) {
+            return prevyaCardPost(p);
+          }).join(""));
           prevyaLigarPlayers(caixa);
           total += posts.length;
           offset += posts.length;
@@ -92,7 +93,7 @@
         if (entradas[0].isIntersecting) carregar();
       }, { rootMargin: "600px" }).observe(sentinela);
     }
-    return { carregar: carregar, total: function () { return total; } };
+    return { carregar: carregar };
   }
 
   /* Descoberta: posts novos de todo mundo. */
@@ -107,13 +108,14 @@
       }
       if (!posts.length) {
         postsEstado.outerHTML = vazio("Nenhuma prévia no ar ainda",
-          "A primeira guia postada aparece aqui, com play na cara e data/hora de lançamento.");
+          "A primeira guia postada aparece aqui, com play na cara e data/hora de lançamento.",
+          ctx.perfil ? '<a class="btn btn-primario" href="postar.html">Postar a primeira guia</a>'
+                     : '<a class="btn btn-primario" href="entrar.html">Criar conta e postar</a>');
       } else {
         postsEstado.remove();
         feedFim.hidden = false;
         feedFim.textContent = "Você viu as prévias mais novas. Post novo entra no topo.";
       }
-      /* Stories: autores das guias mais recentes, sem repetir. */
       var vistos = {}, itens = [];
       posts.forEach(function (post) {
         var a = post.autor || {};
@@ -137,61 +139,30 @@
     } catch (e) { montarStories([]); }
   }
 
-  /* Seguindo: posts de quem a pessoa segue (seguir liga na etapa 3,
-     mas quem já tiver seguidores no banco já vê o feed certo). */
+  /* Seguindo: só posts de quem eu sigo. */
   if (!ctx.sessao) {
     segConteudo.innerHTML = vazio("Entre pra montar seu feed",
       "Seguindo artistas e produtores, as prévias deles aparecem aqui.",
       '<a class="btn btn-primario" href="entrar.html">Criar conta grátis</a>');
   } else if (ctx.perfil) {
-    try {
-      var rs = await prevyaRest("/rest/v1/prevya_seguidores?seguidor_id=eq." +
-        ctx.perfil.user_id + "&select=seguido_id&limit=500");
-      var ids = (rs.dados || []).map(function (l) { return l.seguido_id; });
-      if (!ids.length) {
-        segConteudo.innerHTML = vazio("Ninguém por aqui ainda",
-          "Quando você seguir alguém, as prévias novas dessa pessoa aparecem nesta aba. " +
-          "Por enquanto, espia a Descoberta.");
-      } else {
-        var seg = carregador(document.getElementById("posts-seguindo"),
-          document.getElementById("sentinela-seguindo"),
-          "&autor_id=in.(" + ids.join(",") + ")",
-          function (posts) {
-            if (!posts || !posts.length) {
-              segConteudo.innerHTML = vazio("Sem prévia nova por aqui",
-                "Quem você segue ainda não postou, ou a prévia já expirou. " +
-                "Dá uma olhada na Descoberta.");
-            }
-          });
-        seg.carregar();
-      }
-    } catch (e) {
-      segConteudo.innerHTML = vazio("Não deu pra carregar",
-        "Tenta de novo já já.");
-    }
-  }
-
-  /* Perfis novos na descoberta. */
-  try {
-    var rp = await prevyaRest("/rest/v1/prevya_perfis?select=nome,usuario,funcao,bio,foto_url,criado_em" +
-      "&order=criado_em.desc&limit=12");
-    var perfis = rp.dados || [];
-    if (!perfis.length) {
-      perfisEstado.outerHTML = vazio("Seja o primeiro da oficina",
-        "Cria sua conta, escolhe sua função e aparece aqui pra galera te descobrir.",
-        '<a class="btn btn-primario" href="entrar.html">Criar conta</a>');
+    var ids = await prevyaIdsSeguindo();
+    if (!ids.length) {
+      segConteudo.innerHTML = vazio("Você ainda não segue ninguém",
+        "Segue a galera abaixo e as prévias novas deles aparecem nesta aba.") +
+        '<h2 class="secao">Sugestões para você</h2><div id="seguindo-sugestoes"></div>';
+      prevyaCarregarSugestoes(document.getElementById("seguindo-sugestoes"), 8);
     } else {
-      perfisEstado.remove();
-      document.getElementById("perfis").innerHTML = perfis.map(function (p) {
-        return '<a class="perfil-card" href="perfil.html?u=' + encodeURIComponent(p.usuario) + '">' +
-          prevyaAvatar(p) + "<span><span class=\"nome\">" + esc(p.nome) + "</span>" +
-          prevyaSeloFuncao(p.funcao) +
-          '<span class="usuario" style="display:block">@' + esc(p.usuario) + "</span>" +
-          (p.bio ? '<span class="bio-curta" style="display:block">' + esc(p.bio) + "</span>" : "") +
-          "</span></a>";
-      }).join("");
+      mostrar("seguindo");
+      var seg = carregador(document.getElementById("posts-seguindo"),
+        document.getElementById("sentinela-seguindo"),
+        "&autor_id=in.(" + ids.join(",") + ")",
+        function (posts) {
+          if (!posts || !posts.length) {
+            segConteudo.innerHTML = vazio("Sem prévia nova por aqui",
+              "Quem você segue ainda não postou, ou a prévia já expirou. Dá uma olhada na Descoberta.");
+          }
+        });
+      seg.carregar();
     }
-  } catch (e) {
-    perfisEstado.textContent = "Não deu pra carregar os perfis agora.";
   }
 })();

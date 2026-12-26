@@ -10,6 +10,9 @@
 <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
+<div class="shell">
+<aside id="trilho"></aside>
+<div class="coluna">
 <header class="topo" id="topo"></header>
 <main>
   <p class="estado" id="aviso-config" hidden></p>
@@ -26,8 +29,7 @@
       <div class="campo">
         <label for="cad-usuario">@usuário</label>
         <input id="cad-usuario" name="usuario" type="text" autocomplete="username"
-               pattern="[a-z0-9_]{3,20}" maxlength="20" required
-               aria-describedby="dica-usuario">
+               pattern="[a-z0-9_]{3,20}" maxlength="20" required aria-describedby="dica-usuario">
         <p class="dica" id="dica-usuario">3 a 20 caracteres: letras minúsculas, números e _. É o seu endereço na PREVYA.</p>
       </div>
       <div class="campo">
@@ -46,8 +48,10 @@
       </div>
       <div class="campo">
         <label for="cad-senha">Senha</label>
-        <input id="cad-senha" name="senha" type="password" autocomplete="new-password" minlength="6" required>
-        <p class="dica">Mínimo de 6 caracteres.</p>
+        <div class="campo-senha">
+          <input id="cad-senha" name="senha" type="password" autocomplete="new-password" required>
+          <button type="button" class="btn-olho" data-olho="cad-senha" aria-label="Mostrar senha" aria-pressed="false"></button>
+        </div><p class="dica">Mínimo de 6 caracteres.</p>
       </div>
       <button type="submit" class="btn btn-primario" id="btn-cadastrar" style="width:100%">Criar conta e entrar</button>
     </form>
@@ -58,6 +62,7 @@
     <h1 id="titulo-login">Entrar</h1>
     <p class="sub">Volta pra oficina.</p>
     <div class="erro" id="login-erro" hidden></div>
+    <div class="sucesso" id="login-ok" hidden></div>
     <form id="form-login" novalidate>
       <div class="campo">
         <label for="login-email">E-mail</label>
@@ -65,16 +70,37 @@
       </div>
       <div class="campo">
         <label for="login-senha">Senha</label>
-        <input id="login-senha" name="senha" type="password" autocomplete="current-password" required>
+        <div class="campo-senha">
+          <input id="login-senha" name="senha" type="password" autocomplete="current-password" required>
+          <button type="button" class="btn-olho" data-olho="login-senha" aria-label="Mostrar senha" aria-pressed="false"></button>
+        </div>
       </div>
       <button type="submit" class="btn btn-primario" id="btn-entrar" style="width:100%">Entrar</button>
     </form>
+    <p class="troca"><button type="button" id="esqueci-senha">Esqueci minha senha</button></p>
     <p class="troca">Ainda não tem conta? <button type="button" id="mostrar-cadastro">Criar conta</button></p>
   </section>
 
-  <div id="aviso-direitos"></div>
+  <section class="form-card" id="card-redefinir" aria-labelledby="titulo-redefinir" hidden>
+    <h1 id="titulo-redefinir">Nova senha</h1>
+    <p class="sub">Escolhe a senha nova da tua conta.</p>
+    <div class="erro" id="redefinir-erro" hidden></div>
+    <form id="form-redefinir" novalidate>
+      <div class="campo">
+        <label for="nova-senha">Senha</label>
+        <div class="campo-senha">
+          <input id="nova-senha" name="senha" type="password" autocomplete="new-password" required>
+          <button type="button" class="btn-olho" data-olho="nova-senha" aria-label="Mostrar senha" aria-pressed="false"></button>
+        </div><p class="dica">Mínimo de 6 caracteres.</p>
+      </div>
+      <button type="submit" class="btn btn-primario" id="btn-redefinir" style="width:100%">Salvar nova senha</button>
+    </form>
+  </section>
 </main>
 <footer class="rodape" id="rodape"></footer>
+</div>
+
+</div>
 <nav class="nav-baixo" id="nav-baixo" aria-label="Navegação"></nav>
 <script src="assets/supabase-config.js"></script>
 <script src="assets/app.js"></script>

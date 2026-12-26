@@ -10,12 +10,15 @@
 <link rel="stylesheet" href="assets/styles.css">
 </head>
 <body>
+<div class="shell">
+<aside id="trilho"></aside>
+<div class="coluna">
 <header class="topo" id="topo"></header>
 <main class="largo">
   <p class="estado" id="aviso-config" hidden></p>
   <div class="busca">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8L20 21.5 21.5 20zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>
-    <input type="search" id="busca" placeholder="Buscar artista, @usuário, estilo ou função" aria-label="Buscar na PREVYA">
+    <input type="search" id="busca" placeholder="Buscar artista, @usuário, estilo, título ou função" aria-label="Buscar na PREVYA">
   </div>
   <div class="chips" id="chips-funcao" aria-label="Filtrar por função"></div>
   <h2 class="secao">Guias novas</h2>
@@ -23,9 +26,12 @@
   <div class="grade" id="grade"></div>
   <h2 class="secao">Pessoas</h2>
   <p class="estado" id="pessoas-estado">Carregando…</p>
-  <div class="perfis" id="pessoas"></div>
+  <div class="pessoas-lista" id="pessoas"></div>
 </main>
 <footer class="rodape" id="rodape"></footer>
+</div>
+
+</div>
 <nav class="nav-baixo" id="nav-baixo" aria-label="Navegação"></nav>
 <script src="assets/supabase-config.js"></script>
 <script src="assets/app.js"></script>

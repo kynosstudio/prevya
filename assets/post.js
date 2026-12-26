@@ -1,8 +1,7 @@
-/* PREVYA — post por link direto (compartilhar): player + timestamp. */
+/* PREVYA — post por link direto: card completo + comentários abertos. */
 (async function () {
   "use strict";
   await prevyaMontarChrome("feed");
-  document.getElementById("aviso-direitos").innerHTML = prevyaAvisoDireitosCompacto();
   var estado = document.getElementById("post-estado");
   var id = new URLSearchParams(location.search).get("id") || "";
 
@@ -15,7 +14,7 @@
     return;
   }
   try {
-    var r = await prevyaRest("/rest/v1/prevya_posts?select=*,autor:prevya_perfis!prevya_posts_autor_id_fkey(nome,usuario,funcao,foto_url)" +
+    var r = await prevyaRest("/rest/v1/prevya_posts?select=*,autor:prevya_perfis!prevya_posts_autor_id_fkey(user_id,nome,usuario,funcao,foto_url)" +
       "&id=eq." + encodeURIComponent(id));
     var post = r.dados && r.dados[0];
     if (!post || post.status !== "ativo" || new Date(post.expira_em) <= new Date()) {
@@ -25,10 +24,10 @@
       return;
     }
     document.title = (post.titulo || "Post") + " — PREVYA";
-    await prevyaCarregarContadores([post]);
+    await Promise.all([prevyaCarregarContadores([post]), prevyaCarregarInteracoes([post])]);
     estado.remove();
     var caixa = document.getElementById("post");
-    caixa.innerHTML = prevyaCardPost(post);
+    caixa.innerHTML = prevyaCardPost(post, { comentariosAbertos: true });
     prevyaLigarPlayers(caixa);
   } catch (e) {
     estado.textContent = "Não deu pra carregar esse post agora. Tenta de novo já já.";

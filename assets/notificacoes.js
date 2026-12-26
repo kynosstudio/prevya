@@ -1,5 +1,4 @@
-/* PREVYA — notificações: casca pronta; os eventos (seguir/curtida/voto/
-   comentário) nascem dos triggers do schema quando a etapa 3 ligar. */
+/* PREVYA — notificações reais dos triggers: seguir/curtida/voto/comentário. */
 (async function () {
   "use strict";
   var ctx = await prevyaMontarChrome("notificacoes");
@@ -42,12 +41,24 @@
       var ator = n.ator || {};
       var href = n.post_id ? "post.html?id=" + n.post_id
         : "perfil.html?u=" + encodeURIComponent(ator.usuario || "");
-      return '<a class="notif' + (n.lida ? "" : " nao-lida") + '" href="' + esc(href) + '">' +
+      return '<a class="notif' + (n.lida ? "" : " nao-lida") + '" href="' + esc(href) +
+        '" data-notif="' + esc(n.id) + '">' +
         prevyaAvatar(ator) + "<span><strong>" + esc(ator.nome || "Alguém") + "</strong> " +
         esc(TEXTOS[n.tipo] || "interagiu com você") +
-        '<span class="quando" style="display:block">' + esc(prevyaQuando(n.criado_em)) + "</span></span>" +
+        '<span class="quando" style="display:block" title="' + esc(prevyaQuando(n.criado_em)) + '">' +
+        esc(prevyaTempoRelativo(n.criado_em)) + "</span></span>" +
         (n.lida ? "" : '<span class="ponto" aria-label="Não lida"></span>') + "</a>";
     }).join("");
+
+    /* Tocar numa notificação marca ela como lida (sem travar a navegação). */
+    caixa.querySelectorAll("[data-notif]").forEach(function (link) {
+      link.addEventListener("click", function () {
+        prevyaRest("/rest/v1/prevya_notificacoes?id=eq." + link.dataset.notif, {
+          method: "PATCH", body: { lida: true }, headers: { Prefer: "return=minimal" }
+        }).catch(function () { /* segue o baile */ });
+      });
+    });
+
     var btn = document.getElementById("marcar-lidas");
     if (btn) {
       btn.addEventListener("click", async function () {
@@ -66,8 +77,7 @@
     }
   } catch (e) {
     estado.innerHTML = "";
-    caixa.innerHTML = '<div class="vazio"><h3>Nada por aqui ainda</h3>' +
-      "<p>Notificações de seguir, curtida, voto e comentário aparecem aqui " +
-      "quando essas interações ligarem.</p></div>";
+    caixa.innerHTML = '<div class="vazio"><h3>Não deu pra carregar</h3>' +
+      "<p>Tenta de novo já já.</p></div>";
   }
 })();

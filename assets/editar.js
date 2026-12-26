@@ -39,21 +39,7 @@
         if (arquivo.size > 2 * 1024 * 1024) throw new Error("Foto maior que 2 MB. Escolhe uma menor.");
         var ext = (arquivo.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "");
         var caminho = perfil.user_id + "/avatar." + ext;
-        var sessao = await prevyaRenovarSessao();
-        var cfg = window.PREVYA_SUPABASE;
-        var up = await fetch(cfg.url + "/storage/v1/object/prevya-avatars/" + caminho, {
-          method: "POST",
-          headers: {
-            apikey: cfg.publishableKey,
-            Authorization: "Bearer " + sessao.access_token,
-            "Content-Type": arquivo.type || "image/jpeg",
-            "x-upsert": "true"
-          },
-          body: arquivo
-        });
-        if (!up.ok) throw new Error("Não deu pra subir a foto agora.");
-        fotoUrl = cfg.url + "/storage/v1/object/public/prevya-avatars/" + caminho +
-          "?v=" + Date.now();
+        fotoUrl = await prevyaUpload("prevya-avatars", caminho, arquivo) + "?v=" + Date.now();
       }
       await prevyaRest("/rest/v1/prevya_perfis?user_id=eq." + perfil.user_id, {
         method: "PATCH",

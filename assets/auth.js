@@ -2,7 +2,48 @@
 (async function () {
   "use strict";
   var ctx = await prevyaMontarChrome("entrar");
-  document.getElementById("aviso-direitos").innerHTML = prevyaAvisoDireitos();
+  prevyaLigarOlhinhos();
+
+  /* Link de recuperação de senha chega com token no hash. */
+  var hash = new URLSearchParams(location.hash.replace(/^#/, ""));
+  var tokenRecuperacao = hash.get("type") === "recovery" ? hash.get("access_token") : null;
+  if (tokenRecuperacao) {
+    document.getElementById("card-cadastro").hidden = true;
+    document.getElementById("card-login").hidden = true;
+    document.getElementById("card-redefinir").hidden = false;
+    document.getElementById("form-redefinir").addEventListener("submit", async function (ev) {
+      ev.preventDefault();
+      var erro = document.getElementById("redefinir-erro");
+      var senha = document.getElementById("nova-senha").value;
+      if (senha.length < 6) {
+        erro.textContent = "Senha curta demais: mínimo de 6 caracteres.";
+        erro.hidden = false;
+        return;
+      }
+      var btn = document.getElementById("btn-redefinir");
+      btn.disabled = true; btn.textContent = "Salvando…";
+      try {
+        var cfg = window.PREVYA_SUPABASE;
+        var r = await fetch(cfg.url + "/auth/v1/user", {
+          method: "PUT",
+          headers: {
+            apikey: cfg.publishableKey,
+            Authorization: "Bearer " + tokenRecuperacao,
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ password: senha })
+        });
+        if (!r.ok) throw new Error("Link vencido. Pede outro em Esqueci minha senha.");
+        prevyaToast("Senha trocada. Entra com a nova.");
+        location.href = "entrar.html?modo=login";
+      } catch (e) {
+        erro.textContent = e.message || "Não deu pra trocar agora.";
+        erro.hidden = false;
+        btn.disabled = false; btn.textContent = "Salvar nova senha";
+      }
+    });
+    return;
+  }
   if (ctx.sessao) { location.href = "./"; return; }
 
   var cardCad = document.getElementById("card-cadastro");
@@ -18,6 +59,36 @@
   if (new URLSearchParams(location.search).get("modo") === "login") {
     cardCad.hidden = true; cardLogin.hidden = false;
   }
+
+  document.getElementById("esqueci-senha").addEventListener("click", async function () {
+    var email = document.getElementById("login-email").value.trim();
+    var erro = document.getElementById("login-erro");
+    var ok = document.getElementById("login-ok");
+    erro.hidden = true; ok.hidden = true;
+    if (!email) {
+      erro.textContent = "Escreve teu e-mail aqui em cima e toca de novo.";
+      erro.hidden = false;
+      document.getElementById("login-email").focus();
+      return;
+    }
+    try {
+      var cfg = window.PREVYA_SUPABASE;
+      var r = await fetch(cfg.url + "/auth/v1/recover", {
+        method: "POST",
+        headers: { apikey: cfg.publishableKey, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: email,
+          redirect_to: new URL("entrar.html", location.href).href
+        })
+      });
+      if (!r.ok) throw new Error("Não deu pra enviar agora. Tenta de novo já já.");
+      ok.textContent = "Se esse e-mail tiver conta, o link pra trocar a senha chega nele.";
+      ok.hidden = false;
+    } catch (e) {
+      erro.textContent = e.message;
+      erro.hidden = false;
+    }
+  });
 
   function mostrarErro(id, msg) {
     var el = document.getElementById(id);

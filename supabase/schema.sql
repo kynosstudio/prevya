@@ -3,8 +3,8 @@
 -- Auth: e-mail + senha SEM confirmação de e-mail (desligar "Confirm email"
 -- em Authentication > Providers > Email; cadastro entra direto).
 --
--- Etapas: 1) perfis/funções/feed  2) posts 60/30 dias + timestamp
---         3) voto/comentário/seguir/curtir/notificações
+-- Etapas: 1) perfis/funções/feed  2) posts 60/30 + voto/curtir/salvar/
+--         comentário/seguir/notificações (layout Instagram)
 --         4) admin/moderação/denúncias
 -- O schema já nasce inteiro; a interface liga etapa por etapa.
 -- Publishable key no site é pública; quem protege é RLS + grants abaixo.
@@ -196,6 +196,18 @@ create table if not exists public.prevya_denuncias (
   check (post_id is not null or comentario_id is not null)
 );
 
+
+-- ------------------------------------------------------- salvos (et.2)
+-- Botão salvar do card; lista só do dono (aba Salvos no próprio perfil).
+create table if not exists public.prevya_salvos (
+  user_id uuid not null references public.prevya_perfis(user_id) on delete cascade,
+  post_id uuid not null references public.prevya_posts(id) on delete cascade,
+  criado_em timestamptz not null default now(),
+  primary key (user_id, post_id)
+);
+create index if not exists prevya_salvos_user_idx
+  on public.prevya_salvos (user_id, criado_em desc);
+
 -- Contadores do post sem expor quem votou (security definer).
 create or replace function public.prevya_contadores_post(p_post uuid)
 returns table (positivos bigint, negativos bigint, curtidas bigint, comentarios bigint)
@@ -288,6 +300,7 @@ alter table public.prevya_curtidas enable row level security;
 alter table public.prevya_comentarios enable row level security;
 alter table public.prevya_denuncias enable row level security;
 alter table public.prevya_notificacoes enable row level security;
+alter table public.prevya_salvos enable row level security;
 
 drop policy if exists "prevya perfis leitura publica" on public.prevya_perfis;
 create policy "prevya perfis leitura publica" on public.prevya_perfis
@@ -400,6 +413,20 @@ create policy "prevya notificacoes dono apaga" on public.prevya_notificacoes
   for delete to authenticated using (user_id = auth.uid() or public.prevya_eh_admin());
 -- Sem policy de insert: notificação só nasce dos triggers security definer.
 
+drop policy if exists "prevya salvos dono le" on public.prevya_salvos;
+create policy "prevya salvos dono le" on public.prevya_salvos
+  for select to authenticated using (user_id = auth.uid() or public.prevya_eh_admin());
+drop policy if exists "prevya salvos dono salva" on public.prevya_salvos;
+create policy "prevya salvos dono salva" on public.prevya_salvos
+  for insert to authenticated
+  with check (user_id = auth.uid() and exists (
+    select 1 from public.prevya_posts p
+    where p.id = post_id and p.status = 'ativo' and p.expira_em > now()));
+drop policy if exists "prevya salvos dono remove" on public.prevya_salvos;
+create policy "prevya salvos dono remove" on public.prevya_salvos
+  for delete to authenticated using (user_id = auth.uid() or public.prevya_eh_admin());
+
+
 -- ---------------------------------------------------------------- grants
 -- Sem grant o PostgREST devolve 401 mesmo com policy certa (lição do Izanagi).
 grant select on public.prevya_perfis, public.prevya_seguidores,
@@ -412,6 +439,7 @@ grant select, insert, delete on public.prevya_curtidas to authenticated;
 grant insert, update, delete on public.prevya_comentarios to authenticated;
 grant select, insert, update on public.prevya_denuncias to authenticated;
 grant select, update, delete on public.prevya_notificacoes to authenticated;
+grant select, insert, delete on public.prevya_salvos to authenticated;
 
 -- --------------------------------------------------------------- storage
 -- Leitura pública; escrita só na própria pasta ({user_id}/arquivo).

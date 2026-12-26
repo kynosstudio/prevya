@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Postar — PREVYA</title>
+<meta name="description" content="Posta tua guia ou texto na PREVYA.">
+<meta name="theme-color" content="#17102a">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="shell">
+<aside id="trilho"></aside>
+<div class="coluna">
+<header class="topo" id="topo"></header>
+<main>
+  <p class="estado" id="aviso-config" hidden></p>
+  <h1 id="titulo-postar" style="font-size:26px;margin:20px 0 4px">Postar</h1>
+  <div class="postar-abas" role="tablist" aria-label="Tipo de post">
+    <button type="button" class="postar-aba" role="tab" id="aba-musica" aria-selected="true">Música / guia</button>
+    <button type="button" class="postar-aba" role="tab" id="aba-texto" aria-selected="false">Escrito</button>
+  </div>
+  <div class="erro" id="postar-erro" hidden></div>
+
+  <form id="form-musica" novalidate>
+    <div class="campo">
+      <label id="rotulo-audio">Áudio da guia *</label>
+      <label class="upload-caixa" aria-labelledby="rotulo-audio">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.6A4 4 0 1 0 14 17V7h4V3h-6z"/></svg>
+        <strong id="audio-rotulo">Escolher áudio</strong>
+        <span>MP3, WAV, M4A ou OGG · até 20 MB</span>
+        <input id="post-audio" type="file" accept="audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/ogg,.mp3,.wav,.m4a,.ogg">
+      </label>
+      <p class="arquivo-nome" id="audio-nome" hidden></p>
+    </div>
+    <div class="campo">
+      <label id="rotulo-capa">Capa (opcional)</label>
+      <label class="upload-caixa" id="capa-caixa" aria-labelledby="rotulo-capa">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 19V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+        <strong>Escolher capa quadrada</strong>
+        <span>PNG, JPG ou WebP · até 5 MB</span>
+        <input id="post-capa" type="file" accept="image/png,image/jpeg,image/webp">
+      </label>
+      <img class="capa-preview" id="capa-preview" alt="Prévia da capa" hidden>
+    </div>
+    <div class="campo">
+      <label for="post-titulo">Título *</label>
+      <input id="post-titulo" type="text" maxlength="120" placeholder="Nome da guia" required>
+    </div>
+    <div class="campo">
+      <label for="post-estilo">Estilo</label>
+      <input id="post-estilo" type="text" maxlength="40" placeholder="Trap, boom bap, R&amp;B, funk…">
+    </div>
+    <div class="campo">
+      <label for="post-descricao">Descrição curta</label>
+      <textarea id="post-descricao" maxlength="500" placeholder="Voz e violão, ainda crua. Sai ou não sai?"></textarea>
+      <p class="dica"><span id="descricao-contador">0</span>/500</p>
+    </div>
+    <div class="campo">
+      <label for="post-letra">Letra (opcional)</label>
+      <textarea id="post-letra" style="min-height:130px" placeholder="Cola a letra aqui, se quiser mostrar"></textarea>
+    </div>
+    <div id="aviso-postar-musica"></div>
+    <div class="progresso-upload" id="progresso-musica" hidden><i></i></div>
+    <button type="submit" class="btn btn-primario" id="btn-postar-musica" style="width:100%">Publicar guia</button>
+    <p class="validade-linha">Fica <strong>60 dias</strong> no ar, com data e hora de lançamento. Depois expira sozinha.</p>
+  </form>
+
+  <form id="form-texto" novalidate hidden>
+    <div class="campo">
+      <label for="texto-titulo">Título (opcional)</label>
+      <input id="texto-titulo" type="text" maxlength="120" placeholder="Refrão novo, ideia de EP…">
+    </div>
+    <div class="campo">
+      <label for="texto-corpo">Texto / letra / ideia *</label>
+      <textarea id="texto-corpo" style="min-height:180px" placeholder="Escreve aí. A galera vota sai ou não sai e comenta." required></textarea>
+    </div>
+    <div id="aviso-postar-texto"></div>
+    <button type="submit" class="btn btn-primario" id="btn-postar-texto" style="width:100%">Publicar texto</button>
+    <p class="validade-linha">Fica <strong>30 dias</strong> no ar, com data e hora de lançamento. Depois expira sozinho.</p>
+  </form>
+</main>
+<footer class="rodape" id="rodape"></footer>
+</div>
+
+</div>
+<nav class="nav-baixo" id="nav-baixo" aria-label="Navegação"></nav>
+<script src="assets/supabase-config.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/postar.js"></script>
+</body>
+</html>
