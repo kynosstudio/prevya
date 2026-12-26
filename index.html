@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PREVYA — ouça antes de sair</title>
+<meta name="description" content="Rede social só de música: guias, prévias e letras postadas por artistas, beatmakers, produtores e curiosos.">
+<meta name="theme-color" content="#17102a">
+<meta property="og:title" content="PREVYA — ouça antes de sair">
+<meta property="og:description" content="Guias e prévias de quem está construindo a próxima música.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://prevya.kynoslabs.com.br/">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header class="topo" id="topo"></header>
+<main>
+  <section class="hero hero-compacto">
+    <svg class="hero-engrenagem" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <path d="M50 6l4.6 10.6 11-3.5 2 11.4 11.4 2-3.5 11L86.1 42 75.5 46.6l3.5 11-11.4 2-2 11.4-11-3.5L50 78.1l-4.6-10.6-11 3.5-2-11.4-11.4-2 3.5-11L13.9 42l10.6-4.6-3.5-11 11.4-2 2-11.4 11 3.5z"/>
+      <circle cx="50" cy="42" r="17"/>
+    </svg>
+    <p class="hero-etiqueta">Rede social de música</p>
+    <h1>Ouça antes<br>de sair.</h1>
+    <p class="hero-texto">Guias, prévias e letras de artistas, beatmakers e produtores — direto da oficina.</p>
+  </section>
+
+  <p class="estado" id="aviso-config" hidden></p>
+  <div class="stories" id="stories" aria-label="Guias novas"></div>
+  <div id="aviso-direitos"></div>
+
+  <div class="abas" role="tablist" aria-label="Feed">
+    <button type="button" class="aba" role="tab" id="aba-seguindo" aria-selected="false">Seguindo</button>
+    <button type="button" class="aba" role="tab" id="aba-descoberta" aria-selected="true">Descoberta</button>
+  </div>
+
+  <section id="painel-descoberta" role="tabpanel" aria-labelledby="aba-descoberta">
+    <p class="estado" id="posts-estado">Carregando…</p>
+    <div id="posts"></div>
+    <div class="sentinela" id="sentinela" aria-hidden="true"></div>
+    <p class="feed-fim" id="feed-fim" hidden></p>
+    <h2 class="secao">Quem chegou agora</h2>
+    <p class="estado" id="perfis-estado">Carregando perfis…</p>
+    <div class="perfis" id="perfis"></div>
+  </section>
+
+  <section id="painel-seguindo" role="tabpanel" aria-labelledby="aba-seguindo" hidden>
+    <div id="seguindo-conteudo"></div>
+    <div id="posts-seguindo"></div>
+    <div class="sentinela" id="sentinela-seguindo" aria-hidden="true"></div>
+  </section>
+</main>
+<footer class="rodape" id="rodape"></footer>
+<nav class="nav-baixo" id="nav-baixo" aria-label="Navegação"></nav>
+<script src="assets/supabase-config.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/feed.js"></script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar — PREVYA</title>
+<meta name="description" content="Entre ou crie sua conta na PREVYA, a rede social só de música.">
+<meta name="theme-color" content="#17102a">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header class="topo" id="topo"></header>
+<main>
+  <p class="estado" id="aviso-config" hidden></p>
+
+  <section class="form-card" id="card-cadastro" aria-labelledby="titulo-cadastro">
+    <h1 id="titulo-cadastro">Criar conta</h1>
+    <p class="sub">E-mail e senha, entra direto. Sem confirmação.</p>
+    <div class="erro" id="cadastro-erro" hidden></div>
+    <form id="form-cadastro" novalidate>
+      <div class="campo">
+        <label for="cad-nome">Nome</label>
+        <input id="cad-nome" name="nome" type="text" autocomplete="name" maxlength="60" required>
+      </div>
+      <div class="campo">
+        <label for="cad-usuario">@usuário</label>
+        <input id="cad-usuario" name="usuario" type="text" autocomplete="username"
+               pattern="[a-z0-9_]{3,20}" maxlength="20" required
+               aria-describedby="dica-usuario">
+        <p class="dica" id="dica-usuario">3 a 20 caracteres: letras minúsculas, números e _. É o seu endereço na PREVYA.</p>
+      </div>
+      <div class="campo">
+        <label id="rotulo-funcao">Você é…</label>
+        <div class="funcoes" role="radiogroup" aria-labelledby="rotulo-funcao">
+          <label class="funcao"><input type="radio" name="funcao" value="artista" required><span>Artista</span></label>
+          <label class="funcao"><input type="radio" name="funcao" value="beatmaker"><span>Beatmaker</span></label>
+          <label class="funcao"><input type="radio" name="funcao" value="produtor"><span>Produtor</span></label>
+          <label class="funcao"><input type="radio" name="funcao" value="engenheiro_mix"><span>Engenheiro de mix</span></label>
+          <label class="funcao"><input type="radio" name="funcao" value="curioso"><span>Só curioso</span></label>
+        </div>
+      </div>
+      <div class="campo">
+        <label for="cad-email">E-mail</label>
+        <input id="cad-email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="campo">
+        <label for="cad-senha">Senha</label>
+        <input id="cad-senha" name="senha" type="password" autocomplete="new-password" minlength="6" required>
+        <p class="dica">Mínimo de 6 caracteres.</p>
+      </div>
+      <button type="submit" class="btn btn-primario" id="btn-cadastrar" style="width:100%">Criar conta e entrar</button>
+    </form>
+    <p class="troca">Já tem conta? <button type="button" id="mostrar-login">Entrar</button></p>
+  </section>
+
+  <section class="form-card" id="card-login" aria-labelledby="titulo-login" hidden>
+    <h1 id="titulo-login">Entrar</h1>
+    <p class="sub">Volta pra oficina.</p>
+    <div class="erro" id="login-erro" hidden></div>
+    <form id="form-login" novalidate>
+      <div class="campo">
+        <label for="login-email">E-mail</label>
+        <input id="login-email" name="email" type="email" autocomplete="email" required>
+      </div>
+      <div class="campo">
+        <label for="login-senha">Senha</label>
+        <input id="login-senha" name="senha" type="password" autocomplete="current-password" required>
+      </div>
+      <button type="submit" class="btn btn-primario" id="btn-entrar" style="width:100%">Entrar</button>
+    </form>
+    <p class="troca">Ainda não tem conta? <button type="button" id="mostrar-cadastro">Criar conta</button></p>
+  </section>
+
+  <div id="aviso-direitos"></div>
+</main>
+<footer class="rodape" id="rodape"></footer>
+<nav class="nav-baixo" id="nav-baixo" aria-label="Navegação"></nav>
+<script src="assets/supabase-config.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/auth.js"></script>
+</body>
+</html>

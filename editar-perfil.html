@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Editar perfil — PREVYA</title>
+<meta name="theme-color" content="#17102a">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<header class="topo" id="topo"></header>
+<main>
+  <p class="estado" id="aviso-config" hidden></p>
+  <section class="form-card" aria-labelledby="titulo-editar">
+    <h1 id="titulo-editar">Editar perfil</h1>
+    <p class="sub">Nome, foto, bio e função — é assim que a galera te vê.</p>
+    <div class="erro" id="editar-erro" hidden></div>
+    <div class="sucesso" id="editar-ok" hidden></div>
+    <form id="form-editar" novalidate>
+      <div class="campo" style="display:flex;gap:16px;align-items:center">
+        <span id="foto-atual"></span>
+        <div style="flex:1">
+          <label for="ed-foto">Foto de perfil</label>
+          <input id="ed-foto" type="file" accept="image/png,image/jpeg,image/webp">
+          <p class="dica">PNG, JPG ou WebP, até 2 MB.</p>
+        </div>
+      </div>
+      <div class="campo">
+        <label for="ed-nome">Nome</label>
+        <input id="ed-nome" type="text" maxlength="60" required>
+      </div>
+      <div class="campo">
+        <label for="ed-bio">Bio curta</label>
+        <textarea id="ed-bio" maxlength="160" placeholder="O que você faz, de onde é, o que tá construindo…"></textarea>
+        <p class="dica"><span id="bio-contador">0</span>/160</p>
+      </div>
+      <div class="campo">
+        <label id="rotulo-funcao-ed">Você é…</label>
+        <div class="funcoes" role="radiogroup" aria-labelledby="rotulo-funcao-ed">
+          <label class="funcao"><input type="radio" name="funcao" value="artista"><span>Artista</span></label>
+          <label class="funcao"><input type="radio" name="funcao" value="beatmaker"><span>Beatmaker</span></label>
+          <label class="funcao"><input type="radio" name="funcao" value="produtor"><span>Produtor</span></label>
+          <label class="funcao"><input type="radio" name="funcao" value="engenheiro_mix"><span>Engenheiro de mix</span></label>
+          <label class="funcao"><input type="radio" name="funcao" value="curioso"><span>Só curioso</span></label>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primario" id="btn-salvar" style="width:100%">Salvar</button>
+    </form>
+  </section>
+</main>
+<footer class="rodape" id="rodape"></footer>
+<nav class="nav-baixo" id="nav-baixo" aria-label="Navegação"></nav>
+<script src="assets/supabase-config.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/editar.js"></script>
+</body>
+</html>
